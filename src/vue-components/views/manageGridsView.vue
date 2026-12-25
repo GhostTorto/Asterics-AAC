@@ -3,18 +3,15 @@
         <div style="display: none">
             <input type="file" id="inputFileBackup" @change="importBackupFromFile" accept=".grd, .obf, .obz, .txt, .json, .zip, application/json, application/zip, application/octet-stream, application/x-zip-compressed, multipart/x-zip"/>
         </div>
-        <header-icon full-header="true" v-show="graphList && graphList.length === 0"></header-icon>
-        <header class="srow header" role="toolbar" v-show="graphList && graphList.length > 0">
-            <header-icon></header-icon>
-        </header>
+        <header-icon full-header="true"></header-icon>
         <div class="srow content text-content" v-if="showLoading || grids === null">
             <div class="grid-container grid-mask">
                 <i class="fas fa-4x fa-spinner fa-spin" style="position: relative;"/>
             </div>
         </div>
-        <nav-tabs v-if="graphList && graphList.length > 0 && !showLoading" v-model="currentTab" :tab-labels="Object.keys(TABS)"/>
+        <nav-tabs v-if="graphList && graphList.length > 0 && !showLoading" v-model="currentTab" :tab-labels="Object.values(TABS)"/>
         <div class="srow content text-content" v-if="graphList && graphList.length > 0  && !showLoading">
-            <div v-if="currentTab === TABS.TAB_ALL_GRIDS && selectedGraphElement" class="ui-card details-panel">
+            <div v-if="currentTab === TABS.TAB_ALL_GRIDS && selectedGraphElement" class="details-panel">
                 <h1>{{headerDetails}}</h1>
                 <div class="details-top">
                     <img class="details-thumbnail" :src="selectedGraphElement.grid.thumbnail ? selectedGraphElement.grid.thumbnail.data : imageUtil.getEmptyImage()" alt=""/>
@@ -28,19 +25,17 @@
                         <p v-if="gridNameError" id="gridNameError" class="ui-error details-name-error" role="alert">{{ gridNameError }}</p>
                     </div>
                 </div>
-                <h2 id="actionGroupLabel" class="details-actions-label">{{ $t('actions') }}</h2>
-                <div id="actionGroup" class="details-actions" role="group" aria-labelledby="actionGroupLabel">
+                <div id="actionGroup" class="details-actions" role="group" :aria-label="$t('actions')">
                     <ui-button variant="secondary" @click="show(selectedGraphElement.grid.id)" :aria-label="$t('open')"><i class="far fa-eye" aria-hidden="true"></i> <span class="hide-mobile">{{ $t('open') }}</span></ui-button>
                     <ui-button variant="secondary" @click="edit(selectedGraphElement.grid.id)" :aria-label="$t('edit')"><i class="far fa-edit" aria-hidden="true"></i> <span class="hide-mobile">{{ $t('edit') }}</span></ui-button>
                     <ui-button variant="secondary" @click="clone(selectedGraphElement.grid.id)" :aria-label="$t('clone')"><i class="far fa-clone" aria-hidden="true"></i> <span class="hide-mobile">{{ $t('clone') }}</span></ui-button>
                     <ui-button variant="secondary" @click="exportCustom(selectedGraphElement.grid.id)" :aria-label="$t('export')"><i class="fas fa-file-export" aria-hidden="true"></i> <span class="hide-mobile">{{ $t('export') }}</span></ui-button>
                     <ui-button variant="secondary" @click="exportToPdf(selectedGraphElement.grid.id)" :aria-label="$t('saveAsPdf')"><i class="far fa-file-pdf" aria-hidden="true"></i> <span class="hide-mobile">{{ $t('saveAsPdf') }}</span></ui-button>
-                    <span class="details-actions-spacer"></span>
-                    <ui-button variant="danger" @click="deleteGrid(selectedGraphElement.grid.id)" :aria-label="$t('delete')"><i class="far fa-trash-alt" aria-hidden="true"></i> <span class="hide-mobile">{{ $t('delete') }}</span></ui-button>
+                    <ui-button variant="secondary" @click="deleteGrid(selectedGraphElement.grid.id)" :aria-label="$t('delete')"><i class="far fa-trash-alt" aria-hidden="true"></i> <span class="hide-mobile">{{ $t('delete') }}</span></ui-button>
                 </div>
             </div>
 
-            <div v-if="currentTab === TABS.TAB_ALL_GRIDS" class="ui-card grid-list-panel">
+            <div v-if="currentTab === TABS.TAB_ALL_GRIDS" class="grid-list-panel">
                 <div class="grid-list-header">
                     <div class="grid-list-title">
                         <h1>{{ $t('gridList') }}</h1>
@@ -79,7 +74,7 @@
                             </span>
                             <img class="grid-card-thumbnail" :src="elem.grid.thumbnail ? elem.grid.thumbnail.data : imageUtil.getEmptyImage()" alt=""/>
                         </a>
-                        <ui-button variant="secondary" class="gridOptions grid-card-actions" :data-grid-id="elem.grid.id" :aria-label="i18nService.t('actionsForGridX', i18nService.getTranslation(elem.grid.label))"><i class="fas fa-ellipsis-v" aria-hidden="true"></i> <span>{{ $t('actions') }}</span> <i class="fas fa-chevron-down" aria-hidden="true"></i></ui-button>
+                        <ui-button variant="secondary" class="gridOptions grid-card-actions" :data-grid-id="elem.grid.id" :aria-label="$t('actions') + ': ' + i18nService.getTranslation(elem.grid.label)"><i class="fas fa-ellipsis-v" aria-hidden="true"></i> <span>{{ $t('actions') }}</span> <i class="fas fa-chevron-down" aria-hidden="true"></i></ui-button>
                     </li>
                 </ul>
                 <p v-show="graphElemsToShow.length === 0">{{ $t('noGrids') }}</p>
@@ -102,7 +97,7 @@
                         <span class="tab-action-description">{{ $t('editGlobalGridDescription') }}</span>
                     </div>
                     <div class="tab-action-row">
-                        <ui-button variant="danger" :disabled="!metadata.globalGridActive" @click="resetGlobalGrid({confirm: true, reload: true})"><i class="fas fa-undo" aria-hidden="true"></i> <span>{{ $t('resetGlobalGridToDefault') }}</span></ui-button>
+                        <ui-button variant="secondary" :disabled="!metadata.globalGridActive" @click="resetGlobalGrid({confirm: true, reload: true})"><i class="fas fa-undo" aria-hidden="true"></i> <span>{{ $t('resetGlobalGridToDefault') }}</span></ui-button>
                         <span class="tab-action-description">{{ $t('resetGlobalGridDescription') }}</span>
                     </div>
                 </div>
@@ -142,7 +137,7 @@
                     </div>
                 </div>
                 <div class="ui-card tab-panel">
-                    <h1>{{ $t('restoreHeading') }}</h1>
+                    <h1>{{ $t('restore') }}</h1>
                     <div class="tab-action-list">
                         <div class="tab-action-row">
                             <ui-button variant="secondary" @click="importBackup()"><i class="fas fa-upload" aria-hidden="true"></i> <span>{{ $t('restoreBackupFromFile') }}</span></ui-button>
@@ -155,10 +150,10 @@
                     </div>
                 </div>
                 <div class="ui-card tab-panel">
-                    <h1>{{ $t('resetHeading') }}</h1>
+                    <h1>{{ $t('reset') }}</h1>
                     <div class="tab-action-list">
                         <div class="tab-action-row">
-                            <ui-button variant="danger" :disabled="grids.length === 0" @click="resetData()"><i class="fas fa-minus-circle" aria-hidden="true"></i> <span>{{ $t('resetToDefaultConfig') }}</span></ui-button>
+                            <ui-button variant="secondary" :disabled="grids.length === 0" @click="resetData()"><i class="fas fa-minus-circle" aria-hidden="true"></i> <span>{{ $t('resetToDefaultConfig') }}</span></ui-button>
                             <span class="tab-action-description">{{ $t('resetToDefaultConfigDescription') }}</span>
                         </div>
                     </div>
@@ -170,18 +165,18 @@
         <grid-link-modal v-if="linkModal.show" :grid-from-prop="linkModal.gridFrom" :grid-to-prop="linkModal.gridTo" @close="linkModal.show = false" @reload="reload(linkModal.gridFrom.id)"></grid-link-modal>
         <export-pdf-modal v-if="pdfModal.show" :grids-data="grids" :print-grid-id="pdfModal.printGridId" :metadata="metadata" @close="pdfModal.show = false; pdfModal.printGridId = null;"></export-pdf-modal>
         <export-modal v-if="backupModal.show" :grids-data="grids" :export-options="backupModal.exportOptions" @close="backupModal.show = false"></export-modal>
-        <ui-modal v-if="deleteModal.show" :title="i18nService.t('deleteGridXQuestion', deleteModalGridLabel)" icon="fas fa-exclamation-triangle" danger @close="closeDeleteModal">
+        <ui-modal v-if="deleteModal.show" :title="i18nService.t('CONFIRM_DELETE_GRID', deleteModalGridLabel)" icon="fas fa-exclamation-triangle" @close="closeDeleteModal">
             <p>{{ i18nService.t('deleteGridExplanation', deleteModalGridLabel) }}</p>
             <div class="ui-info-box delete-modal-tip">
                 <i class="fas fa-info-circle ui-info-icon" aria-hidden="true"></i>
                 <div>
                     <p class="ui-info-text">{{ $t('deleteGridExportTip') }}</p>
-                    <ui-button variant="secondary" small @click="exportBeforeDelete"><i class="fas fa-file-export" aria-hidden="true"></i> <span>{{ $t('exportFirst') }}</span></ui-button>
+                    <ui-button variant="secondary" small @click="exportBeforeDelete"><i class="fas fa-file-export" aria-hidden="true"></i> <span>{{ $t('export') }}</span></ui-button>
                 </div>
             </div>
             <template #footer>
                 <ui-button variant="secondary" @click="closeDeleteModal">{{ $t('cancel') }}</ui-button>
-                <ui-button variant="danger" @click="confirmDeleteGrid"><i class="far fa-trash-alt" aria-hidden="true"></i> <span>{{ $t('deletePermanently') }}</span></ui-button>
+                <ui-button variant="secondary" @click="confirmDeleteGrid"><i class="far fa-trash-alt" aria-hidden="true"></i> <span>{{ $t('delete') }}</span></ui-button>
             </template>
         </ui-modal>
         <import-modal v-if="importModal.show" @close="importModal.show = false" :reload-fn="reload"></import-modal>
@@ -221,10 +216,10 @@
 
     let ORDER_MODE_KEY = "AG_ALLGRIDS_ORDER_MODE_KEY";
     let TABS = {
-        TAB_ALL_GRIDS: 'TAB_ALL_GRIDS',
-        TAB_GLOBAL_GRID: 'TAB_GLOBAL_GRID',
-        TAB_HOME_GRID: 'TAB_HOME_GRID',
-        TAB_BACKUP_RESTORE: 'TAB_BACKUP_RESTORE'
+        TAB_ALL_GRIDS: 'allGrids',
+        TAB_GLOBAL_GRID: 'globalGrid',
+        TAB_HOME_GRID: 'homeGrid',
+        TAB_BACKUP_RESTORE: 'backupRestore'
     };
     let SELECT_VALUES = {
         CONNECTED_GRIDS: 'CONNECTED_GRIDS',
@@ -238,6 +233,7 @@
 
     let vueApp = null;
     let openMenuTrigger = null;
+    let openMenuOffsetX = 0;
     let vueConfig = {
         components: {
             NoGridsPage, ImportModal, ExportModal, ExportPdfModal, GridLinkModal, Accordion, HeaderIcon, NavTabs, UiButton, UiInput, UiModal},
@@ -469,6 +465,12 @@
                 // scroll the page and keep the open menu attached to its "Actions" button
                 event.preventDefault();
                 this.$el.scrollTop += event.originalEvent.deltaY;
+                let buttonRect = openMenuTrigger[0].getBoundingClientRect();
+                let tabsRect = this.$el.querySelector('.ui-tabs').getBoundingClientRect();
+                if (buttonRect.top < tabsRect.bottom || buttonRect.bottom > window.innerHeight) {
+                    openMenuTrigger.contextMenu('hide');
+                    return;
+                }
                 positionActionsMenu(menu, openMenuTrigger);
             },
             onPullUpdate() {
@@ -686,7 +688,7 @@
         created() {
             let thiz = this;
             $(document).on(constants.EVENT_DB_PULL_UPDATED, thiz.onPullUpdate);
-            $(document).on('wheel.manageGridsMenu', '#context-menu-layer', thiz.onWheelWhileMenuOpen);
+            $(document).on('wheel.manageGridsMenu', '#context-menu-layer, .manage-grids-actions-menu', thiz.onWheelWhileMenuOpen);
         },
         mounted: function () {
             let thiz = this;
@@ -704,14 +706,30 @@
         }
     };
 
-    function positionActionsMenu($menu, $trigger) {
-        // open directly below the "Actions" button of the grid card
+    function getMenuOffsetX($trigger, pageX, pageY) {
+        // horizontal mouse position within the button, 0 (= left edge) if opened by keyboard
         let offset = $trigger.offset();
-        $menu.css({
-            top: offset.top + $trigger.outerHeight() + 4,
-            left: offset.left,
-            minWidth: $trigger.outerWidth()
-        });
+        let x = pageX - offset.left;
+        let y = pageY - offset.top;
+        let isInside = x >= 0 && x <= $trigger.outerWidth() && y >= 0 && y <= $trigger.outerHeight();
+        return isInside ? x : 0;
+    }
+
+    function positionActionsMenu($menu, $trigger) {
+        // open below the button where it was clicked, above the button if there is not enough space below
+        const GAP = 4;
+        let offset = $trigger.offset();
+        let viewTop = $(window).scrollTop();
+        let viewBottom = viewTop + $(window).height();
+        let viewRight = $(window).scrollLeft() + $(window).width();
+        let menuHeight = $menu.outerHeight();
+        let top = offset.top + $trigger.outerHeight() + GAP;
+        if (top + menuHeight > viewBottom) {
+            let topAbove = offset.top - menuHeight - GAP;
+            top = topAbove >= viewTop ? topAbove : Math.max(viewTop, viewBottom - menuHeight - GAP);
+        }
+        let left = Math.max(0, Math.min(offset.left + openMenuOffsetX, viewRight - $menu.outerWidth() - GAP));
+        $menu.css({top: top, left: left});
     }
 
     function initGridOptions() {
@@ -722,7 +740,8 @@
             trigger: 'left',
             zIndex: 10,
             className: 'manage-grids-actions-menu',
-            position: function (opt) {
+            position: function (opt, x, y) {
+                openMenuOffsetX = getMenuOffsetX(opt.$trigger, x, y);
                 positionActionsMenu(opt.$menu, opt.$trigger);
             },
             events: {
@@ -735,15 +754,8 @@
             },
             build: function ($trigger) {
                 let gridId = $trigger.attr('data-grid-id');
-                let grid = vueApp.grids.filter(g => g.id === gridId)[0];
-                let gridLabel = grid ? i18nService.getTranslation(grid.label) : '';
                 let selectedLabel = vueApp.selectedGraphElement ? i18nService.getTranslation(vueApp.selectedGraphElement.grid.label) : '';
                 let items = {
-                    CONTEXT_TITLE: {
-                        type: 'html',
-                        html: $('<span>').text(i18nService.t('actionsForGridX', gridLabel)).prop('outerHTML'),
-                        className: 'manage-grids-menu-title'
-                    },
                     CONTEXT_SHOW: {
                         name: i18nService.t('open'),
                         icon: "far fa-eye"
@@ -752,7 +764,6 @@
                         name: i18nService.t('edit'),
                         icon: "far fa-edit"
                     },
-                    SEP1: "---------",
                     CONTEXT_DUPLICATE: {
                         name: i18nService.t('clone'),
                         icon: "far fa-clone"
@@ -767,17 +778,15 @@
                     }
                 };
                 if (vueApp.selectValue !== vueApp.SELECT_VALUES.CONNECTED_GRIDS) {
-                    items.SEP2 = "---------";
                     items.CONTEXT_CONNECT = {
                         name: i18nService.t('connectXWithThisGrid', selectedLabel),
                         icon: "fas fa-external-link-alt"
                     };
                 }
-                items.SEP3 = "---------";
+                items.SEP1 = "---------";
                 items.CONTEXT_DELETE = {
-                    name: i18nService.t('deleteWithEllipsis'),
-                    icon: "far fa-trash-alt",
-                    className: 'manage-grids-menu-danger'
+                    name: i18nService.t('delete'),
+                    icon: "far fa-trash-alt"
                 };
                 return {
                     callback: function (key) {
@@ -826,6 +835,14 @@
         margin-bottom: 0.5em;
     }
 
+    /* keep tabs visible while scrolling */
+    .all-grids-view > .container-fluid {
+        position: sticky;
+        top: 0;
+        z-index: 102;
+        background-color: white;
+    }
+
     .all-grids-view li {
         list-style-type: none;
     }
@@ -835,32 +852,43 @@
     }
 
     .details-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1em;
         margin-top: 1.5em;
     }
 
     .details-panel h1 {
-        margin-top: 0;
+        margin: 0;
+        text-align: center;
     }
 
     .details-top {
         display: flex;
-        flex-wrap: wrap;
-        gap: 1.5em;
-        align-items: flex-start;
+        flex-direction: column;
+        align-items: center;
+        gap: 1em;
+        width: 100%;
     }
 
     .details-thumbnail {
-        height: 150px;
+        box-sizing: border-box;
+        height: 260px;
         max-width: 100%;
-        border: 1px solid lightgray;
+        object-fit: contain;
+        border: 3px solid #337ab7;
+        border-radius: 6px;
     }
 
     .details-info {
-        flex: 1 1 300px;
+        width: 100%;
+        max-width: 520px;
     }
 
     .details-hint {
-        margin-bottom: 1em;
+        margin-bottom: 0.5em;
+        text-align: center;
     }
 
     .details-name-row {
@@ -871,18 +899,17 @@
 
     .details-name-row input {
         flex: 1 1 auto;
-        max-width: 400px;
+        min-width: 0;
         margin-bottom: 0;
+    }
+
+    .details-name-row .ui-btn {
+        flex-shrink: 0;
+        white-space: nowrap;
     }
 
     .details-name-error {
         margin-top: 0.5em;
-    }
-
-    .details-actions-label {
-        margin-top: 1.5em;
-        margin-bottom: 0.5em;
-        font-size: 1.1em;
     }
 
     .details-actions {
@@ -890,14 +917,11 @@
         flex-wrap: wrap;
         gap: 0.75em;
         align-items: center;
-    }
-
-    .details-actions-spacer {
-        flex: 1 1 auto;
+        justify-content: center;
     }
 
     .grid-list-panel {
-        margin-top: 1.5em;
+        margin-top: 2.5em;
     }
 
     .grid-list-header {
@@ -951,6 +975,10 @@
         gap: 0.75em;
         margin: 0;
         padding: 12px;
+    }
+
+    .grid-card.selected {
+        box-shadow: 0 0 0 2px #337ab7;
     }
 
     .all-grids-view .grid-card-select {
@@ -1073,42 +1101,39 @@
 <style>
     /* "Actions" menu of the grid cards (rendered by jQuery contextMenu outside of this component, therefore not scoped) */
     .manage-grids-actions-menu.context-menu-list {
-        margin-top: 0;
-        padding: 6px 0;
+        margin: 0;
+        padding: 4px;
+        border: none;
         border-radius: 6px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
     }
 
     .manage-grids-actions-menu .context-menu-item {
-        margin-bottom: 0;
-        padding-top: 0.5em;
-        padding-bottom: 0.5em;
+        margin: 0;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        border-radius: 4px;
         font-size: 15px;
-        line-height: 1.4;
+        line-height: 22px;
+        color: #222;
     }
 
-    .manage-grids-actions-menu .context-menu-icon.context-menu-icon--fa5 > i {
+    .manage-grids-actions-menu .context-menu-item.context-menu-hover {
+        color: #222;
+        background-color: #e7f1fb;
+        box-shadow: inset 3px 0 0 #337ab7;
+    }
+
+    .manage-grids-actions-menu .context-menu-item.context-menu-separator {
+        margin: 4px 0;
+        padding: 0;
+        border-radius: 0;
+    }
+
+    .manage-grids-actions-menu .context-menu-item.context-menu-icon.context-menu-icon--fa5 > i,
+    .manage-grids-actions-menu .context-menu-item.context-menu-icon.context-menu-icon--fa5.context-menu-hover > i {
         top: 50%;
         transform: translateY(-50%);
-    }
-
-    .manage-grids-actions-menu .context-menu-item.manage-grids-menu-title,
-    .manage-grids-actions-menu .context-menu-html {
-        padding-top: 0.25em;
-        padding-bottom: 0.5em;
-        font-size: 13px;
-        font-weight: bold;
-        color: #555;
-        cursor: default;
-    }
-
-    .manage-grids-actions-menu .context-menu-item.manage-grids-menu-danger,
-    .manage-grids-actions-menu .context-menu-item.manage-grids-menu-danger > i {
-        color: #c30000;
-    }
-
-    .manage-grids-actions-menu .context-menu-item.manage-grids-menu-danger.context-menu-hover,
-    .manage-grids-actions-menu .context-menu-item.manage-grids-menu-danger.context-menu-hover > i {
-        color: white;
-        background-color: #c30000;
+        color: #337ab7;
     }
 </style>
